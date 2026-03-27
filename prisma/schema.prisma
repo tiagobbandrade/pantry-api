@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  pantryItems   PantryItem[]
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model PantryItem {
+  id             String    @id @default(uuid())
+  userId         String    @map("user_id")
+  name           String
+  category       String
+  quantity       Float
+  unit           String
+  unitPrice      Float     @map("unit_price")
+  expirationDate DateTime? @map("expiration_date")
+  purchaseDate   DateTime? @map("purchase_date")
+  notes          String?
+  brand          String?
+  minimumStock   Float     @default(1) @map("minimum_stock")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([category])
+  @@index([expirationDate])
+  @@map("pantry_items")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  token     String    @unique
+  expiresAt DateTime  @map("expires_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  revokedAt DateTime? @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+  @@map("refresh_tokens")
+}

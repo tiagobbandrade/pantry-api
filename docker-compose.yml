@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pantry-db
+    environment:
+      POSTGRES_USER: pantry
+      POSTGRES_PASSWORD: pantry123
+      POSTGRES_DB: pantry_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: pantry-api
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: "postgresql://pantry:pantry123@postgres:5432/pantry_db?schema=public"
+      JWT_SECRET: "super-secret-key-change-in-production"
+      JWT_EXPIRES_IN: "15m"
+      REFRESH_TOKEN_EXPIRES_IN_DAYS: 7
+      PORT: 3333
+      HOST: "0.0.0.0"
+    ports:
+      - "3333:3333"
+
+volumes:
+  postgres_data:
